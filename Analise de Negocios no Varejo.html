@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PlayBiz | Varejo: O Desafio do Lucro em sua Loja</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* Estilos da Primeira Tela (Boas-vindas) */
+        body {
+            font-family: 'Roboto', Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f4f9;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            position: relative; /* Adicionado para posicionar o logo absolutamente */
+        }
+        h1, h2, h3 {
+            color: #2c3e50;
+            text-align: center;
+            font-weight: 700;
+        }
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #34495e;
+        }
+        input[type="text"], input[type="file"], input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #1abc9c;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            font-size: 16px;
+            font-weight: 700;
+            transition: background-color 0.3s ease;
+        }
+        button:hover {
+            background-color: #16a085;
+        }
+
+        /* Estilos para o Logo */
+        .logo {
+            position: absolute;
+            top: 15px; /* Ajuste a distância do topo */
+            left: 15px; /* Ajuste a distância da esquerda */
+            width: 80px; /* Largura do logo */
+            height: auto;
+            z-index: 10; /* Garante que o logo fique acima de outros elementos se houver sobreposição */
+        }
+
+        /* -------------------------------------- */
+        /* Estilos da Segunda Tela (Jogo) */
+        /* -------------------------------------- */
+        #gameScreen {
+            display: none;
+            position: relative;
+        }
+
+        /* PLACAR E RELÓGIO */
+        #scoreboard {
+            background-color: #34495e;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        #timerDisplay {
+            font-size: 24px;
+            font-weight: 700;
+            color: #f39c12;
+        }
+        #goalInfo {
+            font-size: 16px;
+        }
+
+        /* Área de Mensagem (Vitória/Derrota) */
+        #gameMessageOverlay {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.95);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            flex-direction: column;
+            padding: 20px;
+        }
+        #gameMessage {
+            font-size: 40px;
+            font-weight: 700;
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .victory {
+            color: #1abc9c;
+            border: 5px solid #1abc9c;
+        }
+        .defeat {
+            color: #e74c3c;
+            border: 5px solid #e74c3c;
+        }
+        
+        /* ESTILOS DA TABELA DRE NA MENSAGEM FINAL */
+        #gameMessageOverlay .final-summary-table {
+            width: 90%;
+            max-width: 450px;
+            margin: 30px auto 0;
+            border-collapse: collapse;
+            background-color: #34495e;
+            color: #ecf0f1;
+            font-size: 14px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+        #gameMessageOverlay .final-summary-table th, 
+        #gameMessageOverlay .final-summary-table td {
+            border: 1px solid #7f8c8d;
+            padding: 8px;
+            text-align: left;
+            color: #ecf0f1;
+        }
+        #gameMessageOverlay .final-summary-table th {
+            background-color: #2c3e50;
+            font-weight: 700;
+        }
+        #gameMessageOverlay .final-summary-table td:last-child {
+            text-align: right;
+            font-weight: 700;
+            color: #ecf0f1;
+        }
+        
+        /* CORREÇÃO APLICADA AQUI: Garante que a Margem/Ganho fique clara. */
+        #gameMessageOverlay .final-summary-table .margin-row td { 
+            font-weight: 700;
+            color: #ecf0f1; 
+        }
+
+        /* Destaques de Lucro/Margem na tela final */
+        #gameMessageOverlay .final-summary-table .profit-row-overlay td {
+            font-size: 16px;
+            color: #1abc9c !important;
+            border-top: 2px solid #ecf0f1;
+        }
+        #gameMessageOverlay .final-summary-table .loss-row-overlay td {
+            color: #e74c3c !important;
+        }
+
+
+        /* LAYOUT DA SEGUNDA TELA (DRE e Abas - mantido) */
+        .results-container {
+            margin-bottom: 20px;
+        }
+        .results-box {
+            width: 100%; 
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 6px;
+            min-height: 250px; 
+            background-color: #ecf0f1;
+            box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.05);
+        }
+        .results-box h4 {
+            margin-top: 0;
+            color: #34495e;
+            border-bottom: 1px dashed #bdc3c7;
+            padding-bottom: 5px;
+            text-align: center;
+        }
+
+        /* Estilos para a Tabela de Resultados (DRE) */
+        #resultsSummaryTable {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        #resultsSummaryTable th, #resultsSummaryTable td {
+            border: none; 
+            padding: 6px 0;
+        }
+        #resultsSummaryTable th {
+            font-weight: bold;
+            background-color: transparent;
+            border-bottom: 1px solid #bdc3c7;
+            text-align: left;
+        }
+        #resultsSummaryTable td:last-child {
+            text-align: right;
+            font-weight: 700;
+            color: #2c3e50;
+            font-size: 16px;
+        }
+        .profit-row td {
+            font-size: 20px; 
+            font-weight: 700;
+            color: #1abc9c !important; 
+            border-top: 3px solid #34495e;
+            padding-top: 10px !important;
+        }
+        .loss-row td {
+            color: #e74c3c !important;
+        }
+        .margin-row td {
+            border-top: 1px solid #bdc3c7;
+            padding-top: 8px !important;
+            font-weight: 700;
+            color: #34495e;
+        }
+
+        /* Estilos das Abas */
+        .tab-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 0 0;
+            display: flex;
+            border-bottom: none;
+        }
+        .tab-menu li {
+            padding: 10px 15px;
+            cursor: pointer;
+            background: #fcfcfc;
+            border: 1px solid #ccc;
+            border-bottom: none;
+            margin-right: 2px;
+            border-top-left-radius: 5px;
+            border-top-right-radius: 5px;
+            color: #7f8c8d;
+        }
+        .tab-menu li.active {
+            background: #fff;
+            border-color: #ccc;
+            border-bottom: 1px solid #fff;
+            font-weight: 700;
+            color: #1abc9c;
+        }
+        .tab-content {
+            padding: 15px;
+            border: 1px solid #ccc;
+            border-top: none;
+            border-radius: 0 4px 4px 4px;
+            overflow-x: auto; 
+        }
+        .tab-pane {
+            display: none;
+        }
+        .tab-pane.active {
+            display: block;
+        }
+        
+        /* Estilos da Tabela de Dados (Editável) */
+        table {
+            width: 100%;
+            min-width: 600px; 
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+            color: #34495e;
+            cursor: default; 
+        }
+        td {
+            cursor: pointer; 
+        }
+        
+        td:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(26, 188, 156, 0.5);
+            border-color: #1abc9c;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="welcomeScreen">
+    
+<img src="PlayBiz Logo.png" alt="PlayBiz Logo" class="logo">
+
+    <h1>💰 PlayBiz | Varejo: O Desafio do Lucro em sua Loja</h1>
+
+    <p>Para começar nossa análise, defina a duração do desafio e carregue os dados.</p>
+
+    <form id="financialGameForm">
+        <label for="playerName">Nome do Jogador:</label>
+        <input type="text" id="playerName" name="playerName" required placeholder="Seu nome">
+
+        <h2>⏱️ Duração do Desafio</h2>
+        <label for="gameTimeSeconds">Tempo Limite (em segundos):</label>
+        <input type="number" id="gameTimeSeconds" name="gameTimeSeconds" required min="10" value="120" placeholder="Ex: 120 segundos (2 minutos)">
+        <p style="text-align: center; font-weight: bold; color: #e74c3c;">**Meta: Alcançar RSI &ge; 25% antes que o tempo acabe!**</p>
+
+        <h2>Upload dos Arquivos Financeiros (.alx)</h2>
+        <p>Selecione os quatro arquivos. **Os campos devem ser separados por ponto e vírgula (;)**.</p>
+
+        <label for="opExFile">Despesas Operacionais (.alx):</label>
+        <input type="file" id="opExFile" name="opExFile" accept=".alx, .csv" required data-type="Despesas Operacionais">
+
+        <label for="varCostFile">Custos Variáveis (.alx):</label>
+        <input type="file" id="varCostFile" name="varCostFile" accept=".alx, .csv" required data-type="Custos Variáveis">
+
+        <label for="revenueFile">Receitas (.alx):</label>
+        <input type="file" id="revenueFile" name="revenueFile" accept=".alx, .csv" required data-type="Receitas">
+
+        <label for="investmentFile">Investimentos (.alx):</label>
+        <input type="file" id="investmentFile" name="investmentFile" accept=".alx, .csv" required data-type="Investimentos">
+
+        <button type="submit">Iniciar Simulação Financeira</button>
+    </form>
+</div>
+
+<div class="container" id="gameScreen">
+    
+<img src="PlayBiz Logo.png" alt="PlayBiz Logo" class="logo">
+
+    <div id="scoreboard">
+        <span id="goalInfo">META: RSI &ge; 25%</span>
+        <span>Tempo Restante: <span id="timerDisplay">00:00</span></span>
+    </div>
+
+    <div id="gameMessageOverlay">
+        <div id="gameMessage"></div>
+        <button onclick="window.location.reload();" style="width: auto; margin-top: 30px;">Reiniciar Desafio</button>
+    </div>
+
+    <h1 id="gameTitle">Análise de Dados - Jogador:</h1>
+    <p>
+        Revise e ajuste os valores nas tabelas abaixo para simular cenários e atingir a meta.
+    </p>
+
+    <div class="results-container">
+        <div class="results-box" id="resultTableBox">
+            <h4>Demonstrativo de Resultados - Tabela</h4>
+            <table id="resultsSummaryTable">
+                <thead>
+                    <tr><th>Item</th><th>Valor (R$)</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Receita</td><td id="result-revenue">0,00</td></tr>
+                    <tr><td>Custos Variáveis</td><td id="result-variable-costs">0,00</td></tr>
+                    <tr class="margin-row"><td>**Margem / Ganho**</td><td id="result-margin">**0,00**</td></tr>
+                    <tr><td>Despesas Operacionais Fixas</td><td id="result-fixed-opex">0,00</td></tr>
+                    
+                    <tr class="profit-row"><td>**Lucro**</td><td id="result-profit">**0,00**</td></tr>
+                    
+                    <tr><td>Investimento</td><td id="result-investment">0,00</td></tr>
+                    <tr><td>Retorno sobre o Investimento (RSI - %)</td><td id="result-rsi-percent">0,00%</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <ul class="tab-menu" id="tabMenu">
+        <li class="tab-button active" data-tab="opEx" data-key="opExData">Despesas Operacionais</li>
+        <li class="tab-button" data-tab="varCost" data-key="varCostData">Custos Variáveis</li>
+        <li class="tab-button" data-tab="revenue" data-key="revenueData">Receitas</li>
+        <li class="tab-button" data-tab="investment" data-key="investmentData">Investimentos</li>
+    </ul>
+
+    <div class="tab-content">
+        <div id="opEx" class="tab-pane active">
+            <h3>Dados de Despesas Operacionais</h3>
+            <table id="opExTable"></table>
+        </div>
+        <div id="varCost" class="tab-pane">
+            <h3>Dados de Custos Variáveis</h3>
+            <table id="varCostTable"></table>
+        </div>
+        <div id="revenue" class="tab-pane">
+            <h3>Dados de Receitas</h3>
+            <table id="revenueTable"></table>
+        </div>
+        <div id="investment" class="tab-pane">
+            <h3>Dados de Investimentos</h3>
+            <table id="investmentTable"></table>
+        </div>
+    </div>
+    
+    <button id="nextPhaseButton" disabled>Próxima Fase (Pausada durante o Desafio)</button>
+
+</div>
+
+<script>
+    // Armazenamento global de dados e variáveis de controle do jogo.
+    const gameData = {};
+    const DELIMITER = ';';
+    
+    // Variáveis do Desafio
+    const RSI_GOAL = 25; // Meta de 25%
+    let timerInterval = null;
+    let secondsRemaining = 0;
+    let gameActive = true;
+    let totalInitialSeconds = 0; // Armazena o tempo inicial para calcular o tempo gasto
+
+    /* -------------------------------------- */
+    /* FUNÇÕES AUXILIARES E CÁLCULO DRE       */
+    /* -------------------------------------- */
+
+    function parseNumber(str) {
+        if (!str || typeof str !== 'string') return 0;
+        const cleanedStr = str.replace(/\./g, '').replace(/,/g, '.').trim();
+        const num = parseFloat(cleanedStr);
+        return isNaN(num) ? 0 : num;
+    }
+
+    function formatCurrency(value) {
+        return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function formatPercent(value) {
+        return (value / 100).toLocaleString('pt-BR', { style: 'percent', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    
+    function findColumnIndex(data, columnName) {
+        if (!data || data.length === 0) return -1;
+        const header = data[0];
+        const index = header.findIndex(h => h.trim().toLowerCase() === columnName.trim().toLowerCase());
+        return index;
+    }
+
+    // Função para gerar o HTML do DRE formatado para o overlay final
+    function generateDRESummaryHTML() {
+        const items = [
+            { label: 'Receita', id: 'result-revenue' },
+            { label: 'Custos Variáveis', id: 'result-variable-costs' },
+            { label: 'Margem / Ganho', id: 'result-margin', className: 'margin-row' },
+            { label: 'Despesas Operacionais Fixas', id: 'result-fixed-opex' },
+            { label: 'Lucro', id: 'result-profit', className: 'profit-row-overlay' },
+            { label: 'Investimento', id: 'result-investment' },
+            { label: 'Retorno sobre o Investimento (RSI - %)', id: 'result-rsi-percent' }
+        ];
+
+        let html = '<table class="final-summary-table">';
+        html += '<thead><tr><th colspan="2" style="text-align: center;">RESUMO DO DEMONSTRATIVO DE RESULTADO</th></tr></thead>';
+        html += '<tbody>';
+
+        items.forEach(item => {
+            const value = document.getElementById(item.id).textContent;
+            const isLossRow = document.getElementById('result-profit').closest('.profit-row').classList.contains('loss-row');
+
+            let rowClass = item.className || '';
+            
+            if (item.id === 'result-profit' && isLossRow) {
+                 rowClass += ' loss-row-overlay'; 
+            }
+            
+            html += `<tr class="${rowClass}">
+                        <td>${item.label}</td>
+                        <td>${value}</td>
+                     </tr>`;
+        });
+
+        html += '</tbody></table>';
+        return html;
+    }
+
+
+    // Função central de cálculo
+    function updateFinancialResults() {
+        if (!gameData.revenueData || !gameData.varCostData || !gameData.opExData || !gameData.investmentData) {
+            console.warn("Dados incompletos para cálculo.");
+            return;
+        }
+
+        // --- 1. Calcular Receita, Custos Variáveis e Margem ---
+        let totalRevenue = 0;
+        const revenueData = gameData.revenueData;
+        const qtdeIndex = findColumnIndex(revenueData, 'Qtde Mes');
+        const unitPriceIndex = findColumnIndex(revenueData, 'R$ Unit');
+        if (qtdeIndex !== -1 && unitPriceIndex !== -1) {
+            for (let i = 1; i < revenueData.length; i++) {
+                const qtde = parseNumber(revenueData[i][qtdeIndex]);
+                const price = parseNumber(revenueData[i][unitPriceIndex]);
+                totalRevenue += qtde * price;
+            }
+        }
+        document.getElementById('result-revenue').textContent = formatCurrency(totalRevenue);
+
+        let sumPercentOnSales = 0;
+        const varCostData = gameData.varCostData;
+        const percentIndex = findColumnIndex(varCostData, '% sobre Vendas');
+        if (percentIndex !== -1) {
+            for (let i = 1; i < varCostData.length; i++) {
+                sumPercentOnSales += parseNumber(varCostData[i][percentIndex]);
+            }
+        }
+        const totalVariableCosts = (sumPercentOnSales / 100) * totalRevenue;
+        document.getElementById('result-variable-costs').textContent = formatCurrency(totalVariableCosts);
+
+        const margin = totalRevenue - totalVariableCosts;
+        document.getElementById('result-margin').textContent = formatCurrency(margin);
+
+        // --- 4. Calcular Despesas Operacionais Fixas e Lucro ---
+        let totalOpex = 0;
+        const opExData = gameData.opExData;
+        const opexIndex = findColumnIndex(opExData, 'Media Mensal');
+        if (opexIndex !== -1) {
+            for (let i = 1; i < opExData.length; i++) {
+                totalOpex += parseNumber(opExData[i][opexIndex]);
+            }
+        }
+        document.getElementById('result-fixed-opex').textContent = formatCurrency(totalOpex);
+
+        const profit = margin - totalOpex;
+        const profitElement = document.getElementById('result-profit');
+        profitElement.textContent = formatCurrency(profit);
+        
+        const profitRow = profitElement.closest('.profit-row');
+        if (profit < 0) {
+            profitRow.classList.add('loss-row');
+            profitElement.textContent = formatCurrency(profit * -1) + ' (Prejuízo)';
+        } else {
+            profitRow.classList.remove('loss-row');
+        }
+
+        // --- 6. Calcular Investimento e RSI (%) ---
+        let totalInvestment = 0;
+        const investmentData = gameData.investmentData;
+        const investmentIndex = findColumnIndex(investmentData, 'Valor');
+
+        if (investmentIndex !== -1) {
+            for (let i = 1; i < investmentData.length; i++) {
+                totalInvestment += parseNumber(investmentData[i][investmentIndex]);
+            }
+        }
+        document.getElementById('result-investment').textContent = formatCurrency(totalInvestment);
+
+        let rsiPercent = 0;
+        if (totalInvestment > 0) {
+            rsiPercent = (profit / totalInvestment) * 100;
+        }
+        document.getElementById('result-rsi-percent').textContent = formatPercent(rsiPercent);
+
+        // Verifica se a meta foi atingida
+        if (gameActive && rsiPercent >= RSI_GOAL) {
+            endGame(true); // Fim de jogo: Vitória!
+        }
+    }
+
+
+    /* -------------------------------------- */
+    /* FUNÇÕES DO DESAFIO (Contagem e Fim)    */
+    /* -------------------------------------- */
+
+    function formatTime(totalSeconds) {
+        const minutes = Math.floor(totalSeconds / 60);
+        const seconds = totalSeconds % 60;
+        const paddedMinutes = String(minutes).padStart(2, '0');
+        const paddedSeconds = String(seconds).padStart(2, '0');
+        return `${paddedMinutes}:${paddedSeconds}`;
+    }
+
+    function startTimer() {
+        document.getElementById('timerDisplay').textContent = formatTime(secondsRemaining);
+
+        timerInterval = setInterval(() => {
+            if (!gameActive) {
+                clearInterval(timerInterval);
+                return;
+            }
+
+            secondsRemaining--;
+            document.getElementById('timerDisplay').textContent = formatTime(secondsRemaining);
+
+            if (secondsRemaining <= 10) {
+                document.getElementById('timerDisplay').style.color = '#e74c3c';
+            }
+
+            if (secondsRemaining <= 0) {
+                clearInterval(timerInterval);
+                endGame(false);
+            }
+        }, 1000);
+    }
+
+    function endGame(success) {
+        gameActive = false;
+        clearInterval(timerInterval);
+        
+        const overlay = document.getElementById('gameMessageOverlay');
+        const message = document.getElementById('gameMessage');
+        
+        const DRESummaryHTML = generateDRESummaryHTML();
+        
+        const rsiPercentText = document.getElementById('result-rsi-percent').textContent;
+        const finalRSI = parseNumber(rsiPercentText.replace('%', ''));
+
+        const timeSpent = totalInitialSeconds - secondsRemaining;
+        
+        let messageHtml = '';
+        let messageClass = '';
+
+        if (success) {
+            // Usa <p> e <br> para formatação clara
+            messageHtml = `
+                <p style="margin: 0; padding: 0;">PARABÉNS, VOCÊ TEVE SUCESSO NO NEGÓCIO!</p>
+                <p style="font-size: 24px; margin: 15px 0 0; padding: 0;">
+                    RSI Final: ${formatPercent(finalRSI)}
+                    <br>em <span style="color: #1abc9c;">${timeSpent} segundos</span>
+                </p>
+            `;
+            messageClass = 'victory';
+        } else {
+            // Usa <p> e <br> para formatação clara
+            messageHtml = `
+                <p style="margin: 0; padding: 0;">INFELIZMENTE VOCÊ QUEBROU A EMPRESA!</p>
+                <p style="font-size: 24px; margin: 15px 0 0; padding: 0;">
+                    RSI Alcançado: ${formatPercent(finalRSI)}
+                    <br>em <span style="color: #e74c3c;">${timeSpent} segundos</span>
+                </p>
+            `;
+            messageClass = 'defeat';
+        }
+
+        // Aplica a classe de cor/borda ao container da mensagem e insere o conteúdo
+        message.innerHTML = `${messageHtml} ${DRESummaryHTML}`;
+        message.className = messageClass; 
+
+        overlay.style.display = 'flex';
+    }
+
+
+    /* -------------------------------------- */
+    /* INICIALIZAÇÃO E CARREGAMENTO DE DADOS  */
+    /* -------------------------------------- */
+
+    document.getElementById('financialGameForm').addEventListener('submit', function(event) {
+        event.preventDefault();
+
+        const timeInput = document.getElementById('gameTimeSeconds').value;
+        secondsRemaining = parseInt(timeInput, 10);
+        
+        totalInitialSeconds = secondsRemaining; 
+
+        if (isNaN(secondsRemaining) || secondsRemaining <= 0) {
+            alert("Por favor, insira um tempo limite válido (em segundos).");
+            return;
+        }
+
+        const playerName = document.getElementById('playerName').value;
+        document.getElementById('gameTitle').textContent = `Análise de Dados - Jogador(a): ${playerName}`;
+
+        const files = [
+             { id: 'opExFile', tableId: 'opExTable', tabId: 'opEx', key: 'opExData' },
+             { id: 'varCostFile', tableId: 'varCostTable', tabId: 'varCost', key: 'varCostData' },
+             { id: 'revenueFile', tableId: 'revenueTable', tabId: 'revenue', key: 'revenueData' },
+             { id: 'investmentFile', tableId: 'investmentTable', tabId: 'investment', key: 'investmentData' } 
+        ];
+
+        let filesProcessed = 0;
+        const totalFiles = files.length;
+
+        function processFile(fileInfo) {
+             const fileInput = document.getElementById(fileInfo.id);
+             const file = fileInput.files[0];
+            
+             if (!file) {
+                 filesProcessed++;
+                 if (filesProcessed === totalFiles) initializeGameScreen();
+                 return;
+             }
+
+             const reader = new FileReader();
+             reader.onload = function(e) {
+                 const csvContent = e.target.result;
+                 const parsedData = parseCSV(csvContent, DELIMITER); 
+                 gameData[fileInfo.key] = parsedData; 
+                 populateTable(fileInfo.tableId, parsedData, fileInfo.key);
+                 filesProcessed++;
+                 if (filesProcessed === totalFiles) initializeGameScreen();
+             };
+             reader.onerror = function() {
+                 alert(`Erro ao ler o arquivo: ${file.name}`);
+                 filesProcessed++;
+                 if (filesProcessed === totalFiles) initializeGameScreen();
+             };
+             reader.readAsText(file);
+        }
+        files.forEach(processFile);
+    });
+
+    function parseCSV(csvString, separator) {
+        const rows = csvString.trim().split('\n').map(row => {
+            return row.split(separator).map(cell => cell.trim().replace(/^"|"$/g, '').replace(/^'|'$/g, ''));
+        });
+        return rows;
+    }
+
+    function populateTable(tableId, data, dataKey) {
+        const table = document.getElementById(tableId);
+        table.innerHTML = ''; 
+
+        if (!data || data.length === 0 || data.every(row => row.length === 1 && row[0] === '')) {
+            table.innerHTML = '<tr><td>Nenhum dado encontrado ou arquivo vazio.</td></tr>';
+            return;
+        }
+
+        const header = data[0];
+        const tbodyData = data.slice(1); 
+        let thead = '<thead><tr>';
+        header.forEach(h => { thead += `<th>${h}</th>`; });
+        thead += '</tr></thead>';
+        table.innerHTML += thead;
+
+        let tbody = '<tbody>';
+        tbodyData.forEach((row, rowIndex) => {
+            const realRowIndex = rowIndex + 1; 
+            if (row.length > 1 || (row.length === 1 && row[0] !== '')) {
+                tbody += '<tr>';
+                row.forEach((cell, colIndex) => {
+                    tbody += `<td contenteditable="true" data-row="${realRowIndex}" data-col="${colIndex}">${cell}</td>`;
+                });
+                tbody += '</tr>';
+            }
+        });
+        tbody += '</tbody>';
+        table.innerHTML += tbody;
+
+        addCellEditListeners(table, dataKey);
+    }
+
+    function addCellEditListeners(tableElement, dataKey) {
+        const editableCells = tableElement.querySelectorAll('tbody td[contenteditable="true"]');
+        editableCells.forEach(cell => {
+            cell.addEventListener('blur', function() {
+                const row = parseInt(this.getAttribute('data-row'));
+                const col = parseInt(this.getAttribute('data-col'));
+                const newValue = this.textContent.trim();
+                
+                if (gameActive && gameData[dataKey] && gameData[dataKey][row]) {
+                    gameData[dataKey][row][col] = newValue;
+                    updateFinancialResults();
+                }
+            });
+
+            cell.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault(); 
+                    this.blur();
+                }
+            });
+        });
+    }
+
+    function initializeGameScreen() {
+        document.getElementById('welcomeScreen').style.display = 'none';
+        document.getElementById('gameScreen').style.display = 'block';
+
+        document.querySelectorAll('.tab-button').forEach(button => {
+            button.addEventListener('click', function() {
+                const targetTab = this.getAttribute('data-tab');
+                switchTab(targetTab);
+            });
+        });
+        
+        gameActive = true;
+        updateFinancialResults();
+        startTimer();
+        switchTab('opEx');
+    }
+
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-pane').forEach(pane => {
+            pane.classList.remove('active');
+        });
+        document.querySelectorAll('.tab-button').forEach(button => {
+            button.classList.remove('active');
+        });
+        document.getElementById(tabId).classList.add('active');
+        document.querySelector(`.tab-button[data-tab="${tabId}"]`).classList.add('active');
+    }
+
+</script>
+
+</body>
+</html>
